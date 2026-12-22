@@ -3,7 +3,7 @@
 This standalone tool reads a tetrahedral mesh, generates an external openCARP
 `.part` file, and exits. The number of MPI processes generating a partition
 can differ from the number of parts used by the subsequent simulation.
-It leaves the simulator and Morton option unchanged.
+It uses the standard openCARP tag reader without any simulator changes.
 
 For distributed multilevel refinement, FEM-aware weights and MPI placement,
 see [emi-refine](distributed/README.md). For whole-tag communication refinement and matched PETSc tests, see

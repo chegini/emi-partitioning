@@ -85,7 +85,7 @@ def run(mesh, mode, version, path):
                args.opencarp.resolve(), "+F", root / "screen.par",
                "-meshname", folder / name, "-simID", folder / "out", "-flavor", "petsc",
                "-phys_region[0].ptype", "7" if aa else "6",
-               "-p2_parab_pc", str(int(aa)), "-emip2_aa", str(int(aa)), "-emi_balance_bath", "0"]
+               "-p2_parab_pc", str(int(aa)), "-emip2_aa", str(int(aa))]
     command.extend(["-tend",str(args.steps/100)])
     if args.tight_p1:
         command.extend(["-cg_tol_parab","1e-10"])

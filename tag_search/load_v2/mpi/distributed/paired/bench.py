@@ -49,7 +49,7 @@ def run(mesh, mode, version, path):
                args.opencarp.resolve(), "+F", root / "screen.par",
                "-meshname", folder / name, "-simID", folder / "out", "-flavor", "petsc",
                "-phys_region[0].ptype", "7" if aa else "6",
-               "-p2_parab_pc", str(int(aa)), "-emip2_aa", str(int(aa)), "-emi_balance_bath", "0"]
+               "-p2_parab_pc", str(int(aa)), "-emip2_aa", str(int(aa))]
     if mesh=="rmtest":
         command.extend(["-stim[0].elec.geomID","139"])
     env=dict(os.environ,PETSC_OPTIONS=options)

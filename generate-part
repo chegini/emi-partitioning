@@ -1,0 +1,65 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: Apache-2.0
+"""Create a whole-tag openCARP partition next to a mesh, without changing its inputs."""
+import argparse
+import os
+from pathlib import Path
+import subprocess
+from tempfile import TemporaryDirectory
+
+GENERATOR = Path(__file__).resolve().parent / "tag_search/load_v2/mpi/emi-fem"
+
+
+def read_vector(path):
+    values = list(map(int, path.read_text().split()))
+    if not values or values[0] != len(values) - 1:
+        raise ValueError(f"{path}: incorrect number of entries")
+    return values[1:]
+
+
+def verify(stem, result, ranks):
+    tags = read_vector(Path(str(stem) + ".intra")) + read_vector(Path(str(stem) + ".extra"))
+    values = read_vector(result)
+    if len(values) != 2 * len(tags) or sorted(values[::2]) != sorted(tags) or len(set(tags)) != len(tags):
+        raise ValueError("expected exactly one owner for each mesh tag")
+    if set(values[1::2]) != set(range(ranks)):
+        raise ValueError("partition must cover exactly the requested ranks")
+    groups = {}
+    for tag, owner in zip(values[::2], values[1::2]):
+        if groups.setdefault(tag // 2, owner) != owner:
+            raise ValueError(f"split tag group containing {tag}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("stem", type=Path, help="mesh path without .elem")
+    parser.add_argument("ranks", type=int, help="MPI ranks for the openCARP run")
+    parser.add_argument("--workers", type=int, default=4, help="MPI generator processes (default 4)")
+    parser.add_argument("--passes", type=int, default=5)
+    parser.add_argument("--seed", type=Path, help="optional input .part to refine")
+    args = parser.parse_args()
+    if args.ranks < 1 or args.workers < 1 or not 0 <= args.passes <= 1000:
+        parser.error("use positive ranks and workers and 0 to 1000 passes")
+    if not GENERATOR.is_file():
+        parser.error("build the generator with make emi-fem first")
+    stem = args.stem.absolute()
+    out = Path(str(stem) + ".part")
+    if os.path.lexists(out):
+        parser.error(f"{out} already exists. Use a separate mesh directory.")
+    for suffix in (".elem", ".pts", ".extra", ".intra"):
+        if not Path(str(stem) + suffix).is_file():
+            parser.error(f"missing mesh input {stem}{suffix}")
+    # Publish only a complete, validated file. Hard linking also prevents
+    # overwriting a partition created by a concurrent invocation.
+    with TemporaryDirectory(dir=out.parent) as tmp:
+        result = Path(tmp) / "map.part"
+        cmd = [os.environ.get("MPIEXEC", "mpiexec"), "-n", str(args.workers),
+               GENERATOR, stem, str(args.ranks), str(args.passes), args.seed or "-", result]
+        subprocess.run(cmd, check=True)
+        verify(stem, result, args.ranks)
+        os.link(result, out)
+    print(out)
+
+
+if __name__ == "__main__":
+    main()
