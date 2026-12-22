@@ -1,0 +1,1 @@
+Two P1 attempts failed. PETSc reported indefinite preconditioning after 14 iterations, residual 0.0720785, on the logged retry.

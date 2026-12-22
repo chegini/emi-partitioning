@@ -1,0 +1,2 @@
+mesh,workers,parts,groups,seed,tetrahedra,inside,sides,nets,peak_owned_nets,block_passes,levels,passes,early_stops,moves,max_batch,cap,seed_peak,max_tets,seed_halo,halo,seed_edges,edges,seed_expected,expected,seed_junctions,junctions,seed_score,score,weights,edge_prior,bddc,starts,winner,node_before,node_after,swaps,mesh_s,seed_s,refine_s,total_s
+gonzo,10,10,331,parmetis,6665245,3253236,1144142,6564,691,32,5,50,5,72,4,685146,685146,685146,71067,70450,0,0,71067,70450,2841,2855,1.019242747,1.000585005,"0.57,0.38,0.05",0,0,16,14,0,0,0,1.23492,0.116644,0.70115,2.05307

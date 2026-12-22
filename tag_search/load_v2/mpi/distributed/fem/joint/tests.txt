@@ -1,0 +1,35 @@
+test_does_not_replace_an_existing_map (__main__.PartitionTest.test_does_not_replace_an_existing_map) ... ok
+test_rejects_invalid_input (__main__.PartitionTest.test_rejects_invalid_input) ... ok
+test_shared_vertices_and_interfaces (__main__.PartitionTest.test_shared_vertices_and_interfaces) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 0.304s
+
+OK
+test_does_not_replace_an_existing_map (__main__.RefineTest.test_does_not_replace_an_existing_map) ... ok
+test_rejects_invalid_input (__main__.RefineTest.test_rejects_invalid_input) ... ok
+test_shared_vertices_and_interfaces (__main__.RefineTest.test_shared_vertices_and_interfaces) ... ok
+test_simultaneous_blocks (__main__.RefineTest.test_simultaneous_blocks) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.779s
+
+OK
+test_counts (__main__.FEMTest.test_counts) ... ok
+test_disc_only_fragment (__main__.FEMTest.test_disc_only_fragment) ... ok
+test_disconnected_fragment_withheld (__main__.FEMTest.test_disconnected_fragment_withheld) ... ok
+test_refuse_overwrite_and_split (__main__.FEMTest.test_refuse_overwrite_and_split) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.251s
+
+OK
+test_exclusion (__main__.JointTests.test_exclusion) ... ok
+test_profiles (__main__.JointTests.test_profiles) ... ok
+test_reject_incomplete_and_inconsistent (__main__.JointTests.test_reject_incomplete_and_inconsistent) ... ok
+test_mpi_model (__main__.LauncherTests.test_mpi_model) ... ok
+
+----------------------------------------------------------------------
+Ran 4 tests in 0.344s
+
+OK

@@ -1,0 +1,12 @@
+rizzo wait static 1.04 14451 85138f75d1f0
+rizzo wait front 0.7 14451 85138f75d1f0
+robin wait static 1.24 25548 f910b239e32b
+robin wait front 1.35 25548 f910b239e32b
+kermit profiled static 1.5 41452 a43fd873ac79
+kermit profiled front 1.38 41434 4b04aa18306c
+gonzo profiled static 4.04 72006 76d0e59b96d2
+gonzo profiled front 3.61 72086 c75fbab1acc8
+animal profiled static 6.89 141034 3c9db4de9400
+animal profiled front 6.8 141142 c75486d8c011
+rmtest wait static 10.89 136670 45d30b36c390
+rmtest wait front 9.6 136670 45d30b36c390

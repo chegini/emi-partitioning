@@ -1,0 +1,5 @@
+mesh,case,steps,repeat,version,valid,payload_MiB_pct,messages_pct,reductions_pct,iterations_pct,peak_MiB_pct,seconds_pct,passed,both_modes_passed
+gonzo,p1,2,1,independent,True,-9.92461,-7.79078,0.0,-1.88679,-1.37915,4.99963,True,True
+gonzo,p1,2,1,hybrid,True,-0.94409,-7.78582,0.0,-2.35849,1.28496,-2.01955,True,True
+gonzo,adaptive,2,1,independent,True,-4.6157,-4.24414,0.0,0.0,-2.16286,-8.72241,True,True
+gonzo,adaptive,2,1,hybrid,True,-1.51998,-4.28121,0.0,-1.36986,-4.06586,-7.33513,True,True

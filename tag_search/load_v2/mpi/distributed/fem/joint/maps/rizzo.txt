@@ -1,0 +1,52 @@
+parts=10 vertices=183390 edges=1130122 mesh_s=0.310282
+components=1
+pair=0 probes=3271 moves=1 search_s=0.14544
+stage=0 pairs=29 splits=0 membrane_cut=0 halo=14494 edge_halo=40214 peak_shared_v=3741 peak_shared_e=10717 peak_bytes=7180588 peak_tets=94702 peak_sides=14559
+cost=1 p1=21917 p2=149903 nnz=277889 MiB_0=237.804 iteration_ratio_0=1 MiB_1=399.99 iteration_ratio_1=1
+rank=0 vertices=18476 edges=113690 nnz=245856 bytes=6048124 shared_v=1789 shared_e=5017 tets=88688 sides=5486
+rank=1 vertices=19638 edges=113956 nnz=247550 bytes=6370180 shared_v=3229 shared_e=9144 tets=83957 sides=12068
+rank=2 vertices=20082 edges=117592 nnz=255266 bytes=6553492 shared_v=2927 shared_e=8320 tets=87305 sides=12058
+rank=3 vertices=19114 edges=114637 nnz=248388 bytes=6262976 shared_v=2374 shared_e=6645 tets=87227 sides=9046
+rank=4 vertices=18668 edges=116907 nnz=252482 bytes=6157656 shared_v=1115 shared_e=3081 tets=92724 sides=4290
+rank=5 vertices=20954 edges=121405 nnz=263764 bytes=6829648 shared_v=3537 shared_e=10211 tets=89187 sides=13797
+rank=6 vertices=20755 edges=119894 nnz=260543 bytes=6726780 shared_v=3741 shared_e=10717 tets=87953 sides=13212
+rank=7 vertices=21917 edges=127986 nnz=277889 bytes=7180588 shared_v=3154 shared_e=9010 tets=94702 sides=14147
+rank=8 vertices=16983 edges=101247 nnz=219477 bytes=5575912 shared_v=2393 shared_e=6743 tets=76617 sides=8921
+rank=9 vertices=21297 edges=123022 nnz=267341 bytes=6947884 shared_v=3630 shared_e=10449 tets=90089 sides=14559
+stage=1 pairs=29 splits=0 membrane_cut=0 halo=14361 edge_halo=39832 peak_shared_v=3725 peak_shared_e=10680 peak_bytes=7180588 peak_tets=94702 peak_sides=14559
+cost=0.997446 p1=21917 p2=149903 nnz=277889 MiB_0=237.272 iteration_ratio_0=0.999614 MiB_1=399.794 iteration_ratio_1=0.99929
+rank=0 vertices=19339 edges=119502 nnz=258343 bytes=6345020 shared_v=1535 shared_e=4286 tets=93573 sides=5502
+rank=1 vertices=19638 edges=113956 nnz=247550 bytes=6370180 shared_v=3229 shared_e=9144 tets=83957 sides=12068
+rank=2 vertices=20082 edges=117592 nnz=255266 bytes=6553492 shared_v=2927 shared_e=8320 tets=87305 sides=12058
+rank=3 vertices=19114 edges=114637 nnz=248388 bytes=6262976 shared_v=2374 shared_e=6645 tets=87227 sides=9046
+rank=4 vertices=18668 edges=116907 nnz=252482 bytes=6157656 shared_v=1115 shared_e=3081 tets=92724 sides=4290
+rank=5 vertices=20954 edges=121405 nnz=263764 bytes=6829648 shared_v=3537 shared_e=10211 tets=89187 sides=13797
+rank=6 vertices=19759 edges=113700 nnz=247159 bytes=6410676 shared_v=3725 shared_e=10680 tets=83068 sides=13196
+rank=7 vertices=21917 edges=127986 nnz=277889 bytes=7180588 shared_v=3154 shared_e=9010 tets=94702 sides=14147
+rank=8 vertices=16983 edges=101247 nnz=219477 bytes=5575912 shared_v=2393 shared_e=6743 tets=76617 sides=8921
+rank=9 vertices=21297 edges=123022 nnz=267341 bytes=6947884 shared_v=3630 shared_e=10449 tets=90089 sides=14559
+pair=1 probes=3536 moves=2 search_s=0.074317
+stage=0 pairs=32 splits=0 membrane_cut=0 halo=15043 edge_halo=41833 peak_shared_v=3768 peak_shared_e=10864 peak_bytes=7402280 peak_tets=97862 peak_sides=15332
+cost=1 p1=22668 p2=154955 nnz=287242 MiB_0=238.787 iteration_ratio_0=1 MiB_1=402.337 iteration_ratio_1=1
+rank=0 vertices=19758 edges=115483 nnz=250724 bytes=6409064 shared_v=3435 shared_e=9820 tets=85662 sides=11259
+rank=1 vertices=19339 edges=119502 nnz=258343 bytes=6345020 shared_v=1535 shared_e=4286 tets=93573 sides=5502
+rank=2 vertices=18794 edges=110154 nnz=239102 bytes=6138700 shared_v=2726 shared_e=7785 tets=81958 sides=11255
+rank=3 vertices=20163 edges=114715 nnz=249593 bytes=6562664 shared_v=3768 shared_e=10864 tets=82767 sides=15332
+rank=4 vertices=22668 edges=132287 nnz=287242 bytes=7402280 shared_v=3611 shared_e=10378 tets=97862 sides=14202
+rank=5 vertices=19114 edges=114637 nnz=248388 bytes=6262976 shared_v=2374 shared_e=6645 tets=87227 sides=9046
+rank=6 vertices=18668 edges=116907 nnz=252482 bytes=6157656 shared_v=1115 shared_e=3081 tets=92724 sides=4290
+rank=7 vertices=20130 edges=118181 nnz=256492 bytes=6511520 shared_v=3623 shared_e=10367 tets=88040 sides=10531
+rank=8 vertices=19065 edges=109609 nnz=238283 bytes=6181088 shared_v=3379 shared_e=9807 tets=79932 sides=12770
+rank=9 vertices=20734 edges=120480 nnz=261694 bytes=6762740 shared_v=3272 shared_e=9394 tets=88704 sides=13397
+stage=1 pairs=31 splits=0 membrane_cut=0 halo=14913 edge_halo=41376 peak_shared_v=3768 peak_shared_e=10864 peak_bytes=6924704 peak_tets=93573 peak_sides=15332
+cost=0.981615 p1=21177 p2=145102 nnz=269027 MiB_0=238.671 iteration_ratio_0=0.999392 MiB_1=398.865 iteration_ratio_1=1.00399
+rank=0 vertices=19758 edges=115483 nnz=250724 bytes=6409064 shared_v=3435 shared_e=9820 tets=85662 sides=11259
+rank=1 vertices=19339 edges=119502 nnz=258343 bytes=6345020 shared_v=1535 shared_e=4286 tets=93573 sides=5502
+rank=2 vertices=20245 edges=118404 nnz=257053 bytes=6610580 shared_v=3050 shared_e=8723 tets=87900 sides=12358
+rank=3 vertices=20163 edges=114715 nnz=249593 bytes=6562664 shared_v=3768 shared_e=10864 tets=82767 sides=15332
+rank=4 vertices=21177 edges=123925 nnz=269027 bytes=6924704 shared_v=3215 shared_e=9224 tets=91920 sides=13099
+rank=5 vertices=19114 edges=114637 nnz=248388 bytes=6262976 shared_v=2374 shared_e=6645 tets=87227 sides=9046
+rank=6 vertices=18668 edges=116907 nnz=252482 bytes=6157656 shared_v=1115 shared_e=3081 tets=92724 sides=4290
+rank=7 vertices=20130 edges=118181 nnz=256492 bytes=6511520 shared_v=3623 shared_e=10367 tets=88040 sides=10531
+rank=8 vertices=19106 edges=109105 nnz=237316 bytes=6186624 shared_v=3499 shared_e=9986 tets=78959 sides=13449
+rank=9 vertices=20603 edges=120639 nnz=261881 bytes=6741784 shared_v=3053 shared_e=8606 tets=89677 sides=12718

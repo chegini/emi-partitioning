@@ -1,0 +1,3 @@
+Paired-tag control for ten nonempty ranks.
+128 and 129 moved from 6 to 2.
+136 and 137 moved from 9 to 4.

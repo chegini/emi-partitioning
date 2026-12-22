@@ -1,0 +1,214 @@
+diff --git a/CHANGELOG.md b/CHANGELOG.md
+index d5b9bda25..32948a336 100644
+--- a/CHANGELOG.md
++++ b/CHANGELOG.md
+@@ -20,6 +20,10 @@ openCARP uses a vMAJOR.PATCH versioning scheme. We increase the
+   edges contribute. When enabled at startup, the membrane jump, sum and
+   current lift share a face graph, and P1 output uses a vertex gather.
+   Matrix dumps and mesh debugging use explicit assembly.
++- Set `emi_balance_bath=1` to redistribute bath interiors across MPI ranks
++  for EMI or EMIP2. This balances element counts while preserving cells,
++  membrane neighbours and requested halos. Explicit tag partitions take
++  precedence. More shared vertices can increase communication and memory.
+ - For full hierarchical P2 on tetrahedra, set `emip2_aa=0`, `p2_parab_pc=1`
+   and PETSc option `-emip2_matrix_free true`. All quadratic modes participate.
+   The vertex block is assembled for GAMG. This experimental path requires
+diff --git a/physics/CMakeLists.txt b/physics/CMakeLists.txt
+index 25e155f77..845ab7545 100644
+--- a/physics/CMakeLists.txt
++++ b/physics/CMakeLists.txt
+@@ -118,6 +118,10 @@ if(BUILD_TESTING)
+                 set_tests_properties(physics.emi-p2-aa_transfers-np${np} physics.emi-p2-aa_transfers_volume-np${np} PROPERTIES
+                     ENVIRONMENT "PETSC_OPTIONS=-emip2_aa_matrix_free true")
+             endforeach()
++            foreach(order 1 2)
++                add_emi_p2_check(physics.emi-balance-p${order} balance ${order} 10 10 2)
++                set_tests_properties(physics.emi-balance-p${order} PROPERTIES LABELS "physics;emi;p${order};verification")
++            endforeach()
+             foreach(basis 2 3)
+                 add_emi_p2_check(physics.emi-p2-duplicate-electrode-basis${basis}
+                     duplicate_electrode ${basis} 10 10 2)
+diff --git a/physics/emi.cc b/physics/emi.cc
+index 1a792da3f..1ec81f8a4 100644
+--- a/physics/emi.cc
++++ b/physics/emi.cc
+@@ -34,6 +34,8 @@
+ #include <initializer_list>
+ #include <limits>
+ #include <map>
++#include <numeric>
++#include <tuple>
+ #include <sstream>
+ #include <utility>
+ 
+@@ -3366,6 +3368,9 @@ void EMI::setup_EMI_mesh()
+ 
+   std::list< sf_mesh* > meshlist;
+   meshlist.push_back(&emi_mesh);
++  // Only the optional spatial partition needs coordinates before redistribution.
++  if (param_globals::emi_balance_bath && size > 1)
++    SF::insert_points(pts, ptsidx, meshlist);
+   
+   //-----------------------------------------------------------------
+   // Step 3: Distribute mesh based on tag or *.part
+@@ -3925,7 +3930,7 @@ static membrane_cut_count keep_membranes_inside_ranks(
+ // moved per layer.
+ static std::vector<long long> move_extracellular_neighbours(
+     const SF::meshdata<mesh_int_t, mesh_real_t>& mesh,
+-    const hashmap::unordered_set<int>& intra_tags, const std::vector<char>& on_membrane,
++    const hashmap::unordered_set<int>& intra_tags, std::vector<char>& on_membrane,
+     std::vector<size_t> front, int layers, SF::vector<mesh_int_t>& part)
+ {
+   MPI_Comm comm = mesh.comm;
+@@ -4016,6 +4021,8 @@ static std::vector<long long> move_extracellular_neighbours(
+         cand[nleft++] = e;
+         continue;
+       }
++      // Protect the requested halo from subsequent bath balancing.
++      on_membrane[e] = 1;
+       std::sort(votes.begin(), votes.end());
+       const long long own = part[e];
+       long long best = own;
+@@ -4045,6 +4052,68 @@ static std::vector<long long> move_extracellular_neighbours(
+ // Balance volume work without splitting cells or moving membrane faces.
+ // Only owners of overloaded partitions sort candidates. Contiguous centroid
+ // slices limit the new interfaces compared with moving arbitrary elements.
++static void balance_bath(const sf_mesh& mesh, const hashmap::unordered_set<int>& intra_tags,
++                         const std::vector<char>& pinned, SF::vector<mesh_int_t>& part)
++{
++  int rank, size;
++  MPI_Comm_rank(mesh.comm, &rank);
++  MPI_Comm_size(mesh.comm, &size);
++  std::vector<long long> load(size), space(size);
++  for (auto dest : part) ++load[dest];
++  MPI_Allreduce(MPI_IN_PLACE, load.data(), size, MPI_LONG_LONG, MPI_SUM, mesh.comm);
++  const auto total = std::accumulate(load.begin(), load.end(), 0LL);
++  const auto target = (total + size - 1) / size;
++  for (int i = 0; i < size; ++i) space[i] = std::max(0LL, target - load[i]);
++  std::partial_sum(space.begin(), space.end(), space.begin());
++
++  // Interleave centroid coordinates (Morton order) on the global box.
++  // This keeps each transferred region compact even for rotated tissue.
++  double lower[3], upper[3];
++  std::fill_n(lower, 3, std::numeric_limits<double>::max());
++  std::fill_n(upper, 3, std::numeric_limits<double>::lowest());
++  for (size_t i = 0; i < mesh.xyz.size(); ++i) {
++    lower[i % 3] = std::min(lower[i % 3], double(mesh.xyz[i]));
++    upper[i % 3] = std::max(upper[i % 3], double(mesh.xyz[i]));
++  }
++  MPI_Allreduce(MPI_IN_PLACE, lower, 3, MPI_DOUBLE, MPI_MIN, mesh.comm);
++  MPI_Allreduce(MPI_IN_PLACE, upper, 3, MPI_DOUBLE, MPI_MAX, mesh.comm);
++  const double width = std::max({upper[0]-lower[0], upper[1]-lower[1], upper[2]-lower[2]});
++  if (!(width > 0.)) return;
++  struct candidate {
++    uint32_t key;
++    size_t elem;
++    int source, dest;
++  };
++  std::vector<candidate> send;
++  for (size_t e = 0; e < part.size(); ++e) {
++    if (load[part[e]] <= target || pinned[e] || intra_tags.count(mesh.tag[e])) continue;
++    uint32_t key = 0;
++    for (int d = 0; d < 3; ++d) {
++      double sum = 0.;
++      for (auto j = mesh.dsp[e]; j < mesh.dsp[e + 1]; ++j) sum += mesh.xyz[3 * mesh.con[j] + d] - lower[d];
++      const auto bin = uint32_t(1023 * (sum / (mesh.dsp[e + 1] - mesh.dsp[e])) / width);
++      for (int bit = 0; bit < 10; ++bit) key |= ((bin >> bit) & 1u) << (3 * bit + d);
++    }
++    send.push_back({key, e, rank, int(part[e])});
++  }
++  std::sort(send.begin(), send.end(), [](const auto& a, const auto& b) { return a.dest < b.dest; });
++  auto mine = exchange_by_owner(send, [](const candidate& c) { return c.dest; }, mesh.comm);
++  decltype(send)().swap(send);
++  const long long count = std::min<long long>(mine.size(), std::max(0LL, load[rank] - target));
++  long long start = 0;
++  MPI_Exscan(&count, &start, 1, MPI_LONG_LONG, MPI_SUM, mesh.comm);
++  if (!rank) start = 0;
++  std::sort(mine.begin(), mine.end(), [](const candidate& a, const candidate& b) {
++    return std::tie(a.key, a.source, a.elem) < std::tie(b.key, b.source, b.elem);
++  });
++  mine.resize(count);
++  for (long long j = 0; j < count; ++j)
++    mine[j].dest = std::upper_bound(space.begin(), space.end(), start + j) - space.begin();
++  std::sort(mine.begin(), mine.end(), [](const auto& a, const auto& b) { return a.source < b.source; });
++  for (const auto& c : exchange_by_owner(mine, [](const candidate& c) { return c.source; }, mesh.comm))
++    part[c.elem] = c.dest;
++}
++
+ // In the EMI model we cannot have partition boundaries crossing cells.
+ // Therefore this function assigns a partition to each tag. All elements with this tag will go to the same partition.
+ // With emi_move_membranes, extracellular elements on membranes then go to their cell's rank.
+@@ -4064,7 +4133,8 @@ void partition_based_tags(int num_tags,
+   hashmap::unordered_map<mesh_int_t, mesh_int_t> tags_to_rank_map;
+   // Try to load the mapping from a .part file and fall back on the internal mapping if there is no such file.
+   // If the mapping is read from file, the num_tags_per_rank argument is not used.
+-  if (!load_partitions_from_file(tags_to_rank_map, num_tags, comm)) {
++  const bool explicit_partition = load_partitions_from_file(tags_to_rank_map, num_tags, comm);
++  if (!explicit_partition) {
+     if(verb==10) log_msg(NULL, 0, 0,"\ncompute the number of unique tags");
+     SF::vector<mesh_int_t> unique_tags = mesh.tag;
+     double t1 = MPI_Wtime();
+@@ -4122,6 +4192,8 @@ void partition_based_tags(int num_tags,
+               total, static_cast<int>(per_layer.size()), layers, list.empty() ? "0" : list.c_str(),
+               MPI_Wtime() - t_nbr);
+   }
++  if (param_globals::emi_balance_bath && !explicit_partition)
++    balance_bath(mesh, intra_tags, on_membrane, part);
+ }
+ 
+ void map_tags_to_rank(int size, const SF::vector<mesh_int_t> & unique_tags, const SF::vector<mesh_int_t> & num_tags_per_rank, hashmap::unordered_map<mesh_int_t, mesh_int_t> &tags_to_rank_map)
+diff --git a/physics/tests/emi_p2_fixture.h b/physics/tests/emi_p2_fixture.h
+index 30e6906d1..717753c19 100644
+--- a/physics/tests/emi_p2_fixture.h
++++ b/physics/tests/emi_p2_fixture.h
+@@ -262,6 +262,12 @@ struct Fixture {
+         add("-stim[" + std::to_string(i) + "].ptcl.duration", "1");
+       }
+     }
++    if (mode == "balance") {
++      // One intracellular column, three bath columns. The first bath
++      // column touches the membrane and must stay on the bath rank.
++      for (size_t e = 0; e < tags.size(); ++e) tags[e] = e % 4 == 0 ? 26 : 1;
++      add("-emi_balance_bath", "1");
++    }
+     if (mode.rfind("aa", 0) == 0) {
+       add("-emip2_aa", "1");
+       add("-emip2_aa_layers", mode == "aa_window" ? "0" : full_band ? "4" : "1");
+diff --git a/physics/tests/emi_p2_verification.cc b/physics/tests/emi_p2_verification.cc
+index 36abf443c..34031f5d7 100644
+--- a/physics/tests/emi_p2_verification.cc
++++ b/physics/tests/emi_p2_verification.cc
+@@ -890,6 +890,13 @@ int main(int argc, char** argv)
+       p.adaptivity->expand_history(p);
+       reference -= *p.ui;
+       fixture.check(reference.mag() == 0., "retain all nonzero inactive exceptions exactly");
++    } else if (mode == "balance") {
++      const auto& mesh = get_mesh(basis == 1 ? emi_msh : emi_p2_msh);
++      fixture.check(mesh.l_numelem == 8, "balanced 16-element slab across two ranks");
++      const auto cells = std::count(mesh.tag.begin(), mesh.tag.end(), 26);
++      fixture.check(cells == 0 || cells == 4, "cell stays intact");
++      fixture.steps(1);
++      fixture.check(std::isfinite(fixture.emi->parab_solver.ui->mag()), "finite balanced solution");
+     } else if (mode == "p1_clamp" || mode == "p1_delayed" || mode == "p2_delayed") {
+       auto& p = fixture.emi->parab_solver;
+       const bool delayed = mode != "p1_clamp";
+diff --git a/simulator/openCARP.prm b/simulator/openCARP.prm
+index 7de356afa..46d6fa100 100644
+--- a/simulator/openCARP.prm
++++ b/simulator/openCARP.prm
+@@ -2313,6 +2313,15 @@ $paramgrp solution_methods {
+     $max = 1,
+     $default = 0
+   }
++  $variable emi_balance_bath {
++    $type = $int,
++    $s_desc = "EMI: balance element counts by redistributing bath interiors after automatic tag partitioning.\n"
++              "Cells, membrane neighbours and extra layers kept with them stay on their assigned ranks.\n"
++              "An explicit .part file takes precedence.",
++    $min = 0,
++    $max = 1,
++    $default = 0
++  }
+   $variable emi_move_layers {
+     $type = $int,
+     $s_desc = "EMI: with emi_move_membranes, the layers of extracellular elements around the moved ones that follow them.",

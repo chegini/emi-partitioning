@@ -1,0 +1,6 @@
+*** GIT hash:           f5055d9db70d98a52153c766b9de13c48bff6d43
+EMI partition: membrane faces cut 0 of 523554 by the tag map; 0 extracellular elements moved to the rank of their cell; 0 membrane faces cut after the move (0.69 s)
+global number of interfaces = 585913
+		 min=640666 on rank=4,
+		 max=685146 on rank=0
+L5 : parabolic PDE (PETSc) solver failed to converge after 14 iterations with residual 0.0720785. Reason: indefinite preconditioning.
