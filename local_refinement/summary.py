@@ -34,7 +34,7 @@ def compute():
     n,lo,hi,faces,vertices,changed=raw[k]
     assert (lo,hi,vertices)==(min(load),max(load),matrix.sum())
    if k in edges:assert matrix.sum()==edges[k][0]
-   if k=='ext':assert np.array_equal(matrix,np.loadtxt(Path('../xavier10')/m/'halo_external.txt',dtype=int))
+   if k=='ext':assert np.array_equal(matrix,np.loadtxt(Path('../pt-scotch')/m/'halo_external.txt',dtype=int))
    if k=='hybrid' and m not in ('pepe','rizzo'):assert path.read_bytes()==(d/'ext.bin').read_bytes()
    if k=='opt':
     source=(d/'optimizer.log').read_text().split()[1]

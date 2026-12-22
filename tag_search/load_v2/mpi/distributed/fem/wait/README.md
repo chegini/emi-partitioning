@@ -148,7 +148,7 @@ mkdir -p "$work"
 bash "$tool/../profile/build.sh" "$PETSC_DIR" "$work/probe.dylib"
 cd "$work"
 meshes="rizzo robin kermit gonzo animal rmtest"
-bash "$tool/generate.sh" "$study/xavier10" "$work/maps" $meshes
+bash "$tool/generate.sh" "$study/pt-scotch" "$work/maps" $meshes
 diff -qr maps/wait "$tool/results/maps/wait"
 bash "$tool/run.sh" probe.dylib "$study" "$exe" $meshes
 python3 -B "$tool/report.py" . --out results

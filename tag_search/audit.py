@@ -42,7 +42,7 @@ def compare():
  for m in M:
   d=Path(m)
   for c in ('p1','aamf'):
-   src=Path('../xavier10')/m/('log_'+c+'_ext.json')
+   src=Path('../pt-scotch')/m/('log_'+c+'_ext.json')
    if m in ('animal','rmtest') and c=='aamf':src=d/'log_aamf_ext.json'
    for mode in ('new','tight','matched'):
     path=d/('log_'+c+'_'+mode+'.json')

@@ -137,7 +137,7 @@ On RMTEST the 16-start P1 result exceeded the 0.001 mV voltage tolerance.
 These attempts are excluded. Rows for these meshes use a single-start fallback.</p>
 <label><input type="checkbox" id="show"> Show absolute measurements (reference → revised)</label>''']
     summaries=[]
-    for b,title in [('ptscotch','Relative to Xavier’s PT-SCOTCH maps'),
+    for b,title in [('ptscotch','Relative to the PT-SCOTCH maps'),
                     ('previous','Relative to the previous distributed partitioner')]:
         comparisons = summarize(rows,b)
         if comparisons:

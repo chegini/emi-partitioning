@@ -70,10 +70,10 @@ import large_guard
 
 
 def run(mesh, mode, version, path):
-    name = (root / "xavier10" / mesh / "name").read_text().strip()
+    name = (root / "pt-scotch" / mesh / "name").read_text().strip()
     folder = path / version
     folder.mkdir()
-    source = root / "xavier10" / mesh
+    source = root / "pt-scotch" / mesh
     for ext in (".elem", ".pts", ".extra", ".intra", ".lon"):
         (folder / (name+ext)).symlink_to((source / (name+ext)).resolve(strict=True))
     maps = map_dir(version)
@@ -245,7 +245,7 @@ with args.output.open("x", newline="") as stream:
                         del fields.area,fields.gap_area,fields.t,fields.log
                         if args.selection_trial:
                             row["part_sha256"]=hashlib.sha256((map_dir(version) / (
-                                (root/"xavier10"/mesh/"name").read_text().strip()+".part")).read_bytes()).hexdigest()
+                                (root/"pt-scotch"/mesh/"name").read_text().strip()+".part")).read_bytes()).hexdigest()
                         if args.memory_study or args.selection_trial:
                             row["cg_tol_parab"]="1e-10" if args.tight_p1 else "1e-8"
                         data[version] = (fields,dict(row,repeat=trial or repeat+1,order=order+1))

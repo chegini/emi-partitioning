@@ -45,7 +45,7 @@ with PdfPages('Partition_comparison.pdf') as book:
  for stem,title,keys,labels,formats in [
  ('Communication','How much data did the MPI ranks exchange?',('all_MiB','max_scatter_s'),('PETSc message volume across ranks (MiB)','Longest accumulated scatter time (s)'),(',.1f','.3f')),
  ('Performance','Peak memory and runtime with external partitioning',('peak_MiB','wall_s'),('Highest peak RSS per rank (MiB)','Wall time including setup and output (s)'),(',.1f','.2f'))]:
-  page(title,'openCARP  ·  PETSc  ·  10 local MPI ranks  ·  Two 10 µs steps  ·  External partition generated with Xavier Muller’s PT-SCOTCH code',1080)
+  page(title,'openCARP  ·  PETSc  ·  10 local MPI ranks  ·  Two 10 µs steps  ·  External partition generated with PT-SCOTCH',1080)
   head(130,labels);y=211
   for c,lab in [('p1','P1 on the original mesh'),('aamf','Adaptive P2, matrix-free on the original mesh'),('cmf','Adaptive P2, matrix-free on the coarsened mesh')]:
    put(34,y,lab,12.6,blue,True);y+=36

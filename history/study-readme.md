@@ -6,7 +6,7 @@ This directory records the experiments behind the EMI and EMIP2 partition choice
 
 - The opt-in openCARP parameter `emi_balance_bath=1` redistributes eligible bath interiors in Morton order after automatic tag assignment. The default remains off. An explicit tag partition takes precedence.
 - [Local element refinement](local_refinement/Study.md) explores alternative bath assignments offline. Its experimental per-element loader is confined to the study.
-- [The PT-SCOTCH comparison](xavier10/Study.md) uses Xavier Muller's partitioning code. [Map preparation](xavier10/README.md) explains the PEPE controls.
+- [The PT-SCOTCH comparison](../pt-scotch/Study.md) uses the openCARP PT-SCOTCH implementation. [Map preparation](../pt-scotch/README.md) explains the PEPE controls.
 - [The first whole-tag search](tag_search/Study.md) minimizes extra copies of shared extracellular vertices. [The second search](tag_search/load_v2/methods.md) also considers interface work. Both produce files for the standard openCARP partition reader. The second search is the source of [these six ten-rank maps](tag_search/load_v2/Maps_10r.zip).
 - [MPI whole-tag generation](tag_search/load_v2/mpi/README.md) distributes mesh processing and ParMETIS seeding, then refines candidate maps in parallel. Its new maps and generation times are separate from the historical solver measurements.
 

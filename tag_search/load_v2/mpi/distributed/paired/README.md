@@ -140,13 +140,13 @@ export DYLD_LIBRARY_PATH="$HOME/petsc/lib:$HOME/sundials_mpich/lib"
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 work=$(mktemp -d)
 cd "$work"
-python3 -B "$tool/select_maps.py" "$study/xavier10" regenerated
+python3 -B "$tool/select_maps.py" "$study/pt-scotch" regenerated
 for record in "$tool"/failed/*/reason.txt
 do
     mesh=$(basename "$(dirname "$record")")
-    name=$(cat "$study/xavier10/$mesh/name")
+    name=$(cat "$study/pt-scotch/$mesh/name")
     mkdir -p fallback
-    "$MPIEXEC" -n 10 "$tool/../../emi-refine" "$study/xavier10/$mesh/$name" \
+    "$MPIEXEC" -n 10 "$tool/../../emi-refine" "$study/pt-scotch/$mesh/$name" \
         "fallback/$name.part" 10 --blocks 90 > "fallback/$mesh.txt"
     python3 -B "$tool/fallback.py" regenerated "$mesh" fallback "$(cat "$record")"
 done

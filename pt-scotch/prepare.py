@@ -9,7 +9,7 @@ t=s[a:b]
 i=t.index('      SF::vector<SCOTCH_Num> eelmloctab')
 j=t.index('      t1 = MPI_Wtime()',i)
 t=t[:i]+'      auto& eelmloctab = mesh.con;\n'+t[j:]
-Path('xavier.inc').write_text(s[:s.index('/**')]+t)
+Path('pt-scotch.inc').write_text(s[:s.index('/**')]+t)
 for m in ['pepe','rizzo','robin','kermit','gonzo','animal','rmtest']:
  for coarse in [False,True]:
   jf=Path('..')/m/('log_cmf_tag.json' if coarse else 'log_p1_tag.json')

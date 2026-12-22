@@ -101,7 +101,7 @@ def run(base, dest):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--meshes", type=Path, help="generate using the local xavier10 input tree")
+    parser.add_argument("--meshes", type=Path, help="generate using the local pt-scotch input tree")
     args = parser.parse_args()
     if args.meshes:
         run(args.meshes, args.directory)

@@ -6,7 +6,7 @@ here=Path(__file__).resolve().parent
 sys.path.insert(0,str(here.parent))
 import tables, measure,guard
 def execute(mesh,case,mode):
- d=here.parent/"xavier10"/mesh if mode.startswith("ext") else here/mesh
+ d=here.parent/"pt-scotch"/mesh if mode.startswith("ext") else here/mesh
  name0=(d/'name').read_text();d=d/'strict' if mode=='tight' else d
  m=d/name0
  assert m.with_suffix('.part').is_file()

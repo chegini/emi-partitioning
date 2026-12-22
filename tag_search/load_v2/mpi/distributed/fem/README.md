@@ -49,7 +49,7 @@ enter the results. No general memory or runtime improvement is established.
 ## What to compare
 
 - **PT-SCOTCH** uses the previously selected [external maps](../paired/ptscotch)
-  from Xavier's study. The [selection protocol](../paired/README.md) describes
+  from the PT-SCOTCH study. The [selection protocol](../paired/README.md) describes
   the eligible trials. This is a comparison to those particular files.
 - **Independent** uses 16 ParMETIS starts on a volume-weighted graph with a
   clique projection of shared bath vertices. It selects a start using the
@@ -128,7 +128,7 @@ positive definiteness of an arbitrary preconditioner or BDDC convergence.
 Build from the [MPI directory](../../README.md) using the same MPI stack as
 ParMETIS. Run the following in a fresh writable scratch directory with
 `tool` set to the absolute path of this directory, `study` to the local
-EMI-partition-5 study containing xavier10, screen.par, measure.py and
+EMI-partition-5 study containing pt-scotch, screen.par, measure.py and
 tag_search/large_guard.py, and `exe` to the tested openCARP executable.
 Use Python with NumPy. The harness uses macOS /usr/bin/time -l, sysctl
 and memory_pressure. It stops large cases on memory or disk pressure.
@@ -139,8 +139,8 @@ export PATH="$HOME/petsc/bin:$PATH"
 export DYLD_LIBRARY_PATH="$HOME/petsc/lib:$HOME/sundials_mpich/lib"
 export OMP_NUM_THREADS=1 VECLIB_MAXIMUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1
 python3 -B "$tool/test_fem.py" -v
-bash "$tool/generate.sh" "$study/xavier10" "$PWD/maps"
-PEERS=1 bash "$tool/generate.sh" "$study/xavier10" "$PWD/peer_maps" gonzo
+bash "$tool/generate.sh" "$study/pt-scotch" "$PWD/maps"
+PEERS=1 bash "$tool/generate.sh" "$study/pt-scotch" "$PWD/peer_maps" gonzo
 python3 -B "$tool/bench.py" "$study" "$exe" short.csv rizzo robin kermit --maps maps
 python3 -B "$tool/bench.py" "$study" "$exe" medium.csv gonzo animal --maps maps --steps 2
 python3 -B "$tool/bench.py" "$study" "$exe" rm1.csv rmtest --maps maps --steps 2 --mode p1

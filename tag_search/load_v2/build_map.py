@@ -29,7 +29,7 @@ for mesh in sys.argv[1:]:
   path=d/(name+suffix)
   if not path.exists():path.symlink_to((src/(name+suffix)).resolve(strict=True))
  (d/(name+'.part')).write_text(str(2*len(tags))+'\n'+''.join(f'{t}\n{p[u]}\n' for t,u in tags))
- out=subprocess.check_output(['../../xavier10/check_maps',str(d/name),str(d)],text=True)
+ out=subprocess.check_output(['../../pt-scotch/check_maps',str(d/name),str(d)],text=True)
  assert list(map(int,out.split(' loads')[1].split()))==a and read(d/'halo_external.txt')==sum(h,[])
  (d/'verified.log').write_text(out)
  with open(d/'metrics.csv','w') as stream:

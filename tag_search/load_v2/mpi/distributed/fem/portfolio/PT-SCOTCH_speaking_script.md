@@ -20,7 +20,7 @@ I first kept the myocytes and their membrane neighbourhoods in place and moved e
 
 In the first graph prototype, serial METIS gave me starting partitions. I then used simulated annealing to reduce extra copies of shared extracellular vertices while keeping the intracellular and paired extracellular tags together. Annealing sometimes accepts a worse move early on so the search can escape a local minimum.
 
-I later used distributed ParMETIS for parallel starting partitions, added our own refinement, and used earlier PETSc measurements to select maps. Before proposing a merge request to change the default, I compared our maps with Xavier’s PT-SCOTCH maps. Both went into openCARP as external .part files. PEPE illustrates the motivation. The six-mesh comparison uses whole tag groups throughout.
+I later used distributed ParMETIS for parallel starting partitions, added our own refinement, and used earlier PETSc measurements to select maps. Before proposing a merge request to change the default, I compared our maps with the PT-SCOTCH maps. Both went into openCARP as external .part files. PEPE illustrates the motivation. The six-mesh comparison uses whole tag groups throughout.
 
 ## 3. How the early model estimated work per rank
 
@@ -46,11 +46,11 @@ The 60 is an integer scaling choice. It has no physical units. Later, we also co
 
 *Follow the blue path first, then the green path. Pause at the row where each method defines a connection.*
 
-Xavier starts from the distributed tetrahedral mesh. Two tetrahedra are neighbours in the dual graph when they share a triangular face. He then collapses the tetrahedra of each tag group into one graph vertex. This is called a quotient graph. PT-SCOTCH partitions that graph among ten ranks.
+The PT-SCOTCH workflow starts from the distributed tetrahedral mesh. Two tetrahedra are neighbours in the dual graph when they share a triangular face. The openCARP wrapper then collapses the tetrahedra of each tag group into one graph vertex. This is called a quotient graph. PT-SCOTCH partitions that graph among ten ranks.
 
 In my distributed generator I start directly from tag groups. I connect groups through shared extracellular vertices and use ParMETIS to produce initial partitions. Then my own code moves or exchanges whole groups. It can also reconsider the boundary between two ranks.
 
-For this study, I repeated Xavier’s partitioning step 96 times per mesh and chose an eligible map with the fewest extra vertex copies. On my side I also used earlier solver measurements to choose among saved maps for P1 and adaptive P2. Both methods supply external .part files to the same openCARP reader. That difference in selection matters when we interpret the results.
+For this study, I repeated the PT-SCOTCH partitioning step 96 times per mesh and chose an eligible map with the fewest extra vertex copies. On my side I also used earlier solver measurements to choose among saved maps for P1 and adaptive P2. Both methods supply external .part files to the same openCARP reader. That difference in selection matters when we interpret the results.
 
 ## 6. Why shared vertices matter
 
@@ -137,7 +137,7 @@ Across the twelve cases, the median reductions were 5% in bytes and 6.12% in mes
 
 How much of the improvement over PT-SCOTCH comes from the refinement itself? We could start with exactly the same PT-SCOTCH partition and compare it with and without our refinement.
 
-**Mark and Xavier, could we refine a PT-SCOTCH partition together?**
+**Could we refine a PT-SCOTCH partition together?**
 
 ## 14. Backup — How I selected a map
 
@@ -157,9 +157,9 @@ We repeated an incomplete RMTEST P1 attempt after correcting the check for a sti
 
 ## 16. Backup — PT-SCOTCH and the reference partition
 
-*Use this if someone asks which steps belong to Xavier’s implementation and which belong to our benchmark.*
+*Use this if someone asks which steps belong to the PT-SCOTCH implementation and which belong to our benchmark.*
 
-Xavier builds the distributed mesh and connects tetrahedra sharing a face. Contracting each tag group gives a smaller weighted graph. PT-SCOTCH partitions that graph. For this benchmark I kept the graph fixed and asked for 96 partitions using different random states. I then applied the load and halo checks. These are 96 calls, and some calls produced identical assignments. For the separate matched-load analysis on slide 7 I also imposed the cap on interface sides.
+The openCARP PT-SCOTCH wrapper builds the distributed mesh and connects tetrahedra sharing a face. Contracting each tag group gives a smaller weighted graph. PT-SCOTCH partitions that graph. For this benchmark I kept the graph fixed and asked for 96 partitions using different random states. I then applied the load and halo checks. These are 96 calls, and some calls produced identical assignments. For the separate matched-load analysis on slide 7 I also imposed the cap on interface sides.
 
 ## 17. Backup — ParMETIS and EMI partition refinement
 
@@ -189,7 +189,7 @@ The first graph prototype used serial METIS and simulated annealing. In the dist
 
 The generator distributes the mesh incidence data. MPI workers evaluate batches of candidate changes and reduce the counts. They share the tag assignment and the smaller tag adjacency graph. The separate matched-load check on slide 7 runs offline in Python.
 
-**What weights did Xavier use?**
+**What weights did the PT-SCOTCH workflow use?**
 
 In the implementation we tested, one tetrahedron contributes one unit of vertex load. A face connection contributes one unit to a dual edge. Contracting the groups adds up the tetrahedra and the intergroup face connections. The PT-SCOTCH call requests the quality strategy with tolerance 0.005. The ParMETIS starting partitions use an imbalance parameter of 1.05. These settings are different, so slide 7 explicitly checks the realized peak loads.
 
@@ -224,12 +224,12 @@ Slide 9 covers the entire logged PETSc main stage. Slide 10 focuses on the linea
 
 **Can we conclude that the method beats PT-SCOTCH in general?**
 
-These maps exchanged fewer bytes and messages for the six tested meshes. We have no evidence yet for other machines, new geometries or complete wave propagation. A promising direction is to test the extra refinement on top of Xavier’s partitioner.
+These maps exchanged fewer bytes and messages for the six tested meshes. We have no evidence yet for other machines, new geometries or complete wave propagation. A promising direction is to test the extra refinement on partitions generated by PT-SCOTCH.
 
 ## Technical references for rehearsal
 
 - Early experiments under `EMI-partition-5` use `geometry.csv`, `halo_summary.csv` and `limits.md` for PEPE and `tag_search/Study.md` for the serial search. The early workload model is in `tag_search/load_v2/methods.md`, `opt.cpp` and `surface.cpp`.
 
-- Xavier Muller’s openCARP revision `7266e85ff`, `physics/emi.cc` lines 2893–2974. The study driver in `tag_search/repeat.cpp` adds the repeated trials. The distributed dual and quotient implementations are in `physics/unreleased_scotch/src/libscotch/dmesh_dgraph.c` and `dgraph_quotient.c` at that revision.
+- The openCARP PT-SCOTCH implementation at revision `7266e85ff`, `physics/emi.cc` lines 2893–2974. The study driver in `tag_search/repeat.cpp` adds the repeated trials. The distributed dual and quotient implementations are in `physics/unreleased_scotch/src/libscotch/dmesh_dgraph.c` and `dgraph_quotient.c` at that revision.
 - Local comparison revision `e2506bdca`. See `mpi/seed.hpp` for the integer weights, `distributed/fem/main.cpp` for refinement, `portfolio/caps.py` for the matched-load test, and `portfolio/freeze.py` for selection.
 - The [case results](results/comparison.csv), [locked map choices](plan/frozen.csv), [PETSc event comparison](results/event_comparison.csv) and [study methodology](README.md) are stored alongside this guide. The event comparison comes from the existing 48 runs, computed with `explain_traffic.py`.

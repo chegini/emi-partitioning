@@ -200,7 +200,7 @@ cd "$work"
 meshes="rizzo robin kermit gonzo animal rmtest"
 bash "$tool/build.sh" "$PETSC_DIR" auto.dylib
 python3 -B "$tool/../bench.py" "$study" "$exe" pilot.csv $meshes --pilot-tags pilot --candidate ptscotch --mode p1 --steps 2 --maps maps
-python3 -B "$tool/choose.py" "$study/xavier10" $meshes >generation.log
+python3 -B "$tool/choose.py" "$study/pt-scotch" $meshes >generation.log
 bash "$tool/run.sh" "$study" "$exe" $meshes
 python3 -B "$tool/report.py" . --out results
 python3 -B "$tool/chart.py" results comparison.png

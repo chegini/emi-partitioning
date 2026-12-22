@@ -12,7 +12,7 @@ def execute(mesh,case,mode):
  old=base/('log_'+case+'_new.json')
  ref=json.loads(old.read_text())
  name0=(base/'name').read_text().strip()
- pt=base/'best' if mesh in ('kermit','gonzo','animal') else here.parent.parent/'xavier10'/mesh
+ pt=base/'best' if mesh in ('kermit','gonzo','animal') else here.parent.parent/'pt-scotch'/mesh
  d=pt if mode.startswith('pt') else (base if mode.startswith('old') else here/mesh)
  m=d/name0
  assert m.with_suffix('.part').is_file()

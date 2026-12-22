@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess,sys
 for m in sys.argv[1:]:
  d=Path(m)
- src=Path('../xavier10')/m
+ src=Path('../pt-scotch')/m
  name=(src/'name').read_text().strip()
  (d/'name').write_text(name)
  g=(d/'graph').read_text().splitlines();n,M,k=map(int,g[0].split())
@@ -29,7 +29,7 @@ for m in sys.argv[1:]:
    path=dst/(name+suffix)
    if not path.exists():path.symlink_to((src/(name+suffix)).resolve(strict=True))
   (dst/(name+'.part')).write_text(str(2*len(tags))+'\n'+''.join(f'{t}\n{p[u]}\n' for t,u in tags))
-  out=subprocess.check_output(['../xavier10/check_maps',str(dst/name),str(dst)],text=True)
+  out=subprocess.check_output(['../pt-scotch/check_maps',str(dst/name),str(dst)],text=True)
   assert list(map(int,out.split(' loads')[1].split()))==a and read(dst/'halo_external.txt')==sum(h,[])
   (dst/'verified.log').write_text(out);(d/('halo_'+mode+'.txt')).write_bytes((dst/'halo_external.txt').read_bytes())
   print(m,mode,min(a),max(a),sum(map(sum,h)),round(100*(sum(map(sum,h))/sum(map(sum,H))-1),2),flush=True)

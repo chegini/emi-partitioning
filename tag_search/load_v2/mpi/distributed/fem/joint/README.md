@@ -155,8 +155,8 @@ in the parent instructions. Use an absolute, new scratch path for work.
 tool="$PWD/distributed/fem/joint"
 mkdir -p "$work"
 python3 -B "$tool/calibrate.py"
-PEERS=1 bash "$tool/../generate.sh" "$study/xavier10" "$work/peers"
-bash "$tool/generate.sh" "$study/xavier10" "$work/maps"
+PEERS=1 bash "$tool/../generate.sh" "$study/pt-scotch" "$work/peers"
+bash "$tool/generate.sh" "$study/pt-scotch" "$work/maps"
 python3 -B "$tool/choose.py" "$work/peers" "$work/maps" "$work/chosen"
 diff -qr "$tool/chosen/joint" "$work/chosen/joint"
 python3 -B "$tool/test_joint.py" -v

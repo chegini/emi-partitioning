@@ -2,7 +2,7 @@
 
 ## What changed
 
-The earlier Morton experiment kept the original assignment of myocytes to ranks and moved eligible bath tetrahedra. This experiment changes which groups of tags share a rank. Like Xavier's PT-SCOTCH approach, it keeps each intracellular tag and its paired extracellular tag together. It handles unpaired tags as groups too. All output maps use openCARP's existing .part format. There are no changes to the solver. These research maps are specific to their original meshes.
+The earlier Morton experiment kept the original assignment of myocytes to ranks and moved eligible bath tetrahedra. This experiment changes which groups of tags share a rank. Like the PT-SCOTCH reference implementation, it keeps each intracellular tag and its paired extracellular tag together. It handles unpaired tags as groups too. All output maps use openCARP's existing .part format. There are no changes to the solver. These research maps are specific to their original meshes.
 
 For each bath vertex, collect the distinct groups incident on it. If those groups span k ranks, storing the vertex on each participating rank needs k − 1 extra copies. The objective sums k − 1 over the bath vertices. Identical sets of incident groups are counted together with a weight equal to their frequency. This is a hypergraph connectivity objective. It counts every shared vertex once per additional rank and ignores message start-up, adaptive edge activity, preconditioner communication and the placement of processes on hardware.
 
@@ -10,10 +10,10 @@ The starting assignments use serial METIS with element counts as vertex weights.
 
 ## Controls
 
-- The reference is the existing ten-rank PT-SCOTCH map for each original mesh from the xavier10 experiment with openCARP implementation 7266e85ff. PEPE has ten paired groups, so every nonempty ten-rank assignment just permutes ranks. The original PEPE result left two ranks empty. Neither that output nor its repaired version is included in the six-mesh comparison.
+- The reference is the existing ten-rank PT-SCOTCH map for each original mesh from the PT-SCOTCH experiment with openCARP implementation 7266e85ff. PEPE has ten paired groups, so every nonempty ten-rank assignment just permutes ranks. The original PEPE result left two ranks empty. Neither that output nor its repaired version is included in the six-mesh comparison.
 - The primary search, called new in the files, caps each rank at the reference maximum. On RIZZO that permits 11.40% above the mean. Some maps increase load variation across ranks. RIZZO, for example, has a lighter minimum rank. See geometry.csv for all minima and maxima.
 - The separate matched search keeps the minimum at least as high and the maximum at most as high as the reference. The maximum is also capped at 105% of the mean and the population coefficient of variation cannot increase. These six alternatives only have geometric measurements. A separate RIZZO sensitivity run called tight uses just a 5% upper bound. Its two PETSc tests are in comparison.csv and excluded from the primary results.
-- The restart check repeats the PT-SCOTCH partitioning step on the same distributed quotient graph. It retains Xavier's graph construction, quality strategy and 0.005 tolerance setting. The first call uses the default state, with explicit seeds for the next 95. Each candidate is scored by the identical vertex objective and checked for ten nonempty ranks. The eligible set also observes the primary maximum rank load. Equal trial counts do not guarantee equal compute budgets. See seeds.csv and restarts.csv for the individual candidates and best results. Page 1 uses the original PT-SCOTCH maps. Page 4 uses the best eligible maps from the restart check.
+- The restart check repeats the PT-SCOTCH partitioning step on the same distributed quotient graph. It retains the PT-SCOTCH reference graph construction, quality strategy and 0.005 tolerance setting. The first call uses the default state, with explicit seeds for the next 95. Each candidate is scored by the identical vertex objective and checked for ten nonempty ranks. The eligible set also observes the primary maximum rank load. Equal trial counts do not guarantee equal compute budgets. See seeds.csv and restarts.csv for the individual candidates and best results. Page 1 uses the original PT-SCOTCH maps. Page 4 uses the best eligible maps from the restart check.
 - The local search is serial and reads the whole mesh. It is an offline experiment. It has not demonstrated distributed scalability, connected rank subdomains, BDDC performance or total preprocessing cost advantages.
 
 ## Measurements
@@ -45,7 +45,7 @@ Page 5 uses new runs of the original RIZZO map and the primary RIZZO candidate. 
 
 ## Rechecking the results
 
-The study ZIP includes inputs for recomputing the plots, without the volume meshes or installed libraries. From the extracted tag_search directory, use Python 3 with NumPy and Matplotlib. The sibling tables.py, xavier10 directory and relative paths must stay together.
+The study ZIP includes inputs for recomputing the plots, without the volume meshes or installed libraries. From the extracted tag_search directory, use Python 3 with NumPy and Matplotlib. The sibling tables.py, `pt-scotch` directory and relative paths must stay together.
 
 ```sh
 python3 audit.py

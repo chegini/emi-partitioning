@@ -25,10 +25,10 @@ import measure
 
 
 def run(mesh, mode, version, path):
-    name = (root / "xavier10" / mesh / "name").read_text().strip()
+    name = (root / "pt-scotch" / mesh / "name").read_text().strip()
     folder = path / version
     folder.mkdir()
-    source = root / "xavier10" / mesh
+    source = root / "pt-scotch" / mesh
     for ext in (".elem", ".pts", ".extra", ".intra", ".lon"):
         (folder / (name+ext)).symlink_to((source / (name+ext)).resolve(strict=True))
     maps = HERE.parent / "results" if version == "previous" else HERE / "results" / mode

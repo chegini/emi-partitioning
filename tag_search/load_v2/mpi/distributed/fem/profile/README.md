@@ -174,7 +174,7 @@ bash "$tool/build.sh" "$PETSC_DIR" "$work/probe.dylib"
 cd "$work"
 meshes="rizzo robin kermit gonzo animal rmtest"
 bash "$tool/pilot.sh" probe.dylib "$study" "$exe" $meshes
-python3 -B "$tool/search.py" . "$study/xavier10" maps $meshes
+python3 -B "$tool/search.py" . "$study/pt-scotch" maps $meshes
 bash "$tool/validate.sh" probe.dylib "$study" "$exe" $meshes
 python3 -B "$tool/summarize.py" . results
 python3 -B "$tool/../bench.py" "$study" "$exe" results/verify-robin.csv robin \

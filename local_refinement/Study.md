@@ -17,7 +17,7 @@ The .bin files contain one unsigned byte per tetrahedron in input order, giving 
 - tol follows the same procedure with a 5% upper tolerance.
 - near moves face-connected patches to neighbouring ranks, permitting transfers through intermediate neighbours when needed. The local objective weights an extra shared vertex copy eight times as heavily as a cut triangular face.
 - opt starts with the lower shared-vertex count from tol and near, before any solver timings. Up to six sweeps transfer patches at shared vertices to a face-neighbour only if this removes vertex copies and respects the cap. This final pass also freezes bath tetrahedra with at least three vertices incident on intracellular elements.
-- ext uses the validated external PT-SCOTCH maps from the preceding xavier10 experiment. PEPE uses a corrected paired-tag control because the raw assignment left two ranks empty. Exclude PEPE from claims about unmodified PT-SCOTCH.
+- ext uses the validated external PT-SCOTCH maps from the preceding PT-SCOTCH experiment. PEPE uses a corrected paired-tag control because the raw assignment left two ranks empty. Exclude PEPE from claims about unmodified PT-SCOTCH.
 - hybrid applies near to ext only when its heaviest rank exceeds the cap.
 
 ## Measurements and checks

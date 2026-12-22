@@ -21,7 +21,7 @@ P="$HOME/petsc"
 make MPICXX="$P/bin/mpicxx" PARMETIS_PREFIX="$P"
 MPIEXEC="$P/bin/mpiexec" python3 -B test_mpi.py -v
 
-base="$HOME/openCARP/validation/EMI-partition-5/xavier10"
+base="$HOME/openCARP/validation/EMI-partition-5/pt-scotch"
 mkdir -p /private/tmp/emi-maps
 "$P/bin/mpiexec" -n 4 ./emi-partition "$base/rizzo/rizzo36-sep-domi" \
     /private/tmp/emi-maps/rizzo36-sep-domi.part 10 16

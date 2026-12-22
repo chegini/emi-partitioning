@@ -150,12 +150,12 @@ f="$PWD/distributed/fem"
 meshes="rizzo robin kermit gonzo animal rmtest"
 mkdir -p "$work/out/controls"
 for mesh in $meshes; do
-  name=$(cat "$study/xavier10/$mesh/name")
+  name=$(cat "$study/pt-scotch/$mesh/name")
   "$MPIEXEC" -n 10 ./emi-fem --front "$f/auto/results/maps/search/$mesh/front.txt" \
-    "$study/xavier10/$mesh/$name" 10 0 "distributed/paired/ptscotch/$name.part" \
+    "$study/pt-scotch/$mesh/$name" 10 0 "distributed/paired/ptscotch/$name.part" \
     "$work/$mesh.part" > "$work/out/controls/$mesh.log"
 done
-"$PYTHON" -B "$f/memory/calibrate.py" "$study/xavier10" "$work/out"
+"$PYTHON" -B "$f/memory/calibrate.py" "$study/pt-scotch" "$work/out"
 cd "$work"
 bash "$f/auto/build.sh" "$PETSC_DIR" auto.dylib
 bash "$f/memory/repeat.sh" "$study" "$exe" "$work/out/maps" $meshes

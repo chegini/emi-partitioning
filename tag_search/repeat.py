@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: Apache-2.0
 from pathlib import Path
-src=Path('../xavier10')
+src=Path('../pt-scotch')
 s=(src/'generate.cpp').read_text()
-x=(src/'xavier.inc').read_text()
+x=(src/'pt-scotch.inc').read_text()
 a=x.index('      SCOTCH_Strat      strat;')
 b=x.index('      for(SCOTCH_Num i = 0; i < part.size(); i++)')
 body=x[a:b]
@@ -15,7 +15,7 @@ loop='''ofstream trials;
       SCOTCH_stratExit(&strat);
       }
 '''
-p=s[:s.index(' #include "xavier.inc"')]+x[:a]+loop+'''
+p=s[:s.index(' #include "pt-scotch.inc"')]+x[:a]+loop+'''
       SCOTCH_dmeshExit(&dmesh);SCOTCH_dgraphExit(&quotient);SCOTCH_dgraphExit(&dual);
       MPI_Finalize();
 }

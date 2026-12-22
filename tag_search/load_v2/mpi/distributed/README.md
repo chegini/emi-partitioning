@@ -21,7 +21,7 @@ export MPIEXEC="$P/bin/mpiexec"
 python3 -B test_mpi.py -v
 python3 -B distributed/test_refine.py -v
 
-base="$HOME/openCARP/validation/EMI-partition-5/xavier10"
+base="$HOME/openCARP/validation/EMI-partition-5/pt-scotch"
 name=rizzo36-sep-domi
 stem="$base/rizzo/$name"
 out=$(mktemp -d)

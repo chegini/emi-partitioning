@@ -18,7 +18,7 @@ def execute(mesh,case,method):
  cmd[cmd.index('+F')-1]=str(here/'openCARP')
  m=Path(cmd[cmd.index('-meshname')+1])
  if method in ('ext','hybrid'):
-  d0=here.parent/'xavier10'/mesh
+  d0=here.parent/'pt-scotch'/mesh
   m=d0/(d0/'name').read_text()
   assert m.with_suffix('.part').exists()
   cmd[cmd.index('-meshname')+1]=str(m)

@@ -71,7 +71,7 @@ int main(int argc,char**argv){
  }
  double t1,t2;int verb=10;
  if(const char* seed=getenv("PEPE_SEED")){SCOTCH_randomSeed(atoi(seed));SCOTCH_randomReset();}
- #include "xavier.inc"
+ #include "pt-scotch.inc"
  vector<int> counts(size),glb(size);
  for(int i=0;i<local(rank);++i){assert(part[i]>=0&&part[i]<size);counts[part[i]]++;}
  MPI_Reduce(counts.data(),glb.data(),size,MPI_INT,MPI_SUM,0,comm);
